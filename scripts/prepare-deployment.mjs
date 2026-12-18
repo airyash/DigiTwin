@@ -1,0 +1,10 @@
+import { cp, mkdir, rename, rm } from "node:fs/promises";
+import path from "node:path";
+const root = process.cwd();
+const dist = path.join(root, "dist");
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(path.join(root, ".next", "standalone"), dist, { recursive: true });
+await rename(path.join(dist, "server.js"), path.join(dist, "boot.js"));
+await cp(path.join(root, ".next", "static"), path.join(dist, ".next", "static"), { recursive: true });
+await cp(path.join(root, "public"), path.join(dist, "public"), { recursive: true });
