@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build && node scripts/prepare-deployment.mjs",
     "start": "next start",
     "lint": "eslint",
