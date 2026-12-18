@@ -1,0 +1,21 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, Database, MessageCircle, Plus, Sparkles } from "lucide-react";
+import type { Workspace } from "@/lib/types";
+export function HomeView() {
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  useEffect(() => { fetch("/api/workspace").then((response) => response.json()).then(setWorkspace); }, []);
+  if (!workspace) return <div className="page-loading"><span className="loading-line" /><span className="loading-line short" /></div>;
+  const goals = workspace.memories.filter((memory) => memory.category === "goal").slice(0, 3); const recent = workspace.memories.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  return <div className="home-view"><section className="home-hero"><div className="hero-copy"><span className="eyebrow"><span className="status-dot online" /> Personal intelligence · Local first</span>
+    <h1>{workspace.onboardingCompleted ? <>A clearer reflection,<br /><em>{workspace.profileName}.</em></> : <>Meet the part of<br />your mind you <em>can see.</em></>}</h1>
+    <p>{workspace.onboardingCompleted ? "Your twin is beginning with what you explicitly shared. Add experiences, question your thinking, and keep every interpretation open to correction." : "DigiTwin connects your memories, goals, and preferences into an evidence-backed personal intelligence. You control what it knows."}</p>
+    <div className="hero-actions"><Link className="button-primary" href={workspace.onboardingCompleted ? "/chat" : "/onboarding"}>{workspace.onboardingCompleted ? "Talk to your twin" : "Build your foundation"}<ArrowRight size={16} /></Link><Link className="button-secondary" href={workspace.onboardingCompleted ? "/memories?new=1" : "/memories"}><Plus size={16} /> Add a memory</Link></div></div>
+    <div className="twin-orbit" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core"><BrainGlyph /></div><span className="orbit-node node-one" /><span className="orbit-node node-two" /><span className="orbit-node node-three" /></div></section>
+    <section className="workspace-strip" aria-label="Workspace overview"><div><span>Stored memories</span><strong>{String(workspace.memories.length).padStart(2, "0")}</strong></div><div><span>Source records</span><strong>{String(workspace.sources.length).padStart(2, "0")}</strong></div><div><span>AI assumptions</span><strong>00</strong></div><div className="strip-note"><Sparkles size={16} /><p>No hidden learning.<br />Every memory is inspectable.</p></div></section>
+    <div className="home-grid"><section className="recent-section"><div className="section-heading"><div><span className="eyebrow">Memory stream</span><h2>Recently added</h2></div><Link href="/memories" className="text-link">Open vault <ArrowRight size={14} /></Link></div>
+      {recent.length ? <div className="recent-list">{recent.map((memory) => <Link href="/memories" className="recent-item" key={memory.id}><span className="memory-category">{memory.category}</span><p>{memory.content}</p><small>{memory.sourceTitle} · Confirmed</small></Link>)}</div> : <div className="empty-inline"><Database size={22} /><div><h3>Your memory stream is empty.</h3><p>Add a note or complete onboarding. Nothing is generated behind your back.</p></div></div>}</section>
+      <aside className="direction-rail"><div className="section-heading"><div><span className="eyebrow">Active direction</span><h2>Current goals</h2></div></div>{goals.length ? goals.map((goal) => <p className="goal-item" key={goal.id}>{goal.content.replace(/^What are you working toward\? /, "")}</p>) : <p className="muted-copy">No goals recorded yet. Your foundation is a good place to begin.</p>}<Link className="chat-prompt" href="/chat"><MessageCircle size={18} /><span>Ask what your twin knows about you</span><ArrowRight size={15} /></Link></aside></div></div>;
+}
+function BrainGlyph() { return <svg viewBox="0 0 64 64" fill="none"><path d="M32 12v40M22 18c-8 2-9 13-3 17-5 7 1 15 9 12M42 18c8 2 9 13 3 17 5 7-1 15-9 12M23 25h9m0 11H20m24-11h-9m9 11h12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>; }
