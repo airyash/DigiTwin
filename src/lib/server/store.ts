@@ -9,7 +9,12 @@ let mutationQueue: Promise<unknown> = Promise.resolve();
 export async function getWorkspace(): Promise<Workspace> {
   try {
     const raw = await readFile(workspacePath, "utf8");
-    return { ...emptyWorkspace, ...JSON.parse(raw) } as Workspace;
+    const stored = JSON.parse(raw) as Partial<Workspace>;
+    return {
+      ...emptyWorkspace,
+      ...stored,
+      ai: { ...emptyWorkspace.ai, ...stored.ai },
+    } as Workspace;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return emptyWorkspace;
     throw error;
@@ -23,7 +28,9 @@ async function persist(workspace: Workspace) {
   await rename(temporaryPath, workspacePath);
 }
 
-export async function updateWorkspace(mutate: (workspace: Workspace) => Workspace | Promise<Workspace>): Promise<Workspace> {
+export async function updateWorkspace(
+  mutate: (workspace: Workspace) => Workspace | Promise<Workspace>,
+): Promise<Workspace> {
   const operation = mutationQueue.then(async () => {
     const current = await getWorkspace();
     const next = await mutate(structuredClone(current));

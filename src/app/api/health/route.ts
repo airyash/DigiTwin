@@ -1,4 +1,10 @@
 import { NextResponse } from "next/server";
-import { getOllamaHealth } from "@/lib/server/ollama";
+import { getAIStatus } from "@/lib/server/ai";
+import { getWorkspace } from "@/lib/server/store";
+
 export const dynamic = "force-dynamic";
-export async function GET() { return NextResponse.json(await getOllamaHealth(), { headers: { "Cache-Control": "no-store" } }); }
+
+export async function GET() {
+  const workspace = await getWorkspace();
+  return NextResponse.json(await getAIStatus(workspace.ai), { headers: { "Cache-Control": "no-store" } });
+}
