@@ -125,7 +125,7 @@ export function SettingsView() {
           {provider === "later" && <div className="setup-later"><HardDrive size={22} /><div><strong>The workspace still works without AI.</strong><p>Onboarding, notes, memory search, profile, export, and deletion remain available. Chat will explain that AI is not configured.</p></div></div>}
           {error && <p className="form-error" role="alert">{error}</p>}
           {notice && <p className="form-notice" role="status"><Check size={15} />{notice}</p>}
-          <div className="settings-actions"><button className="button-primary" disabled={saving || !payload}>{saving ? cloud ? "Testing connection…" : "Saving…" : cloud ? "Test & save connection" : "Save AI preference"}</button>{cloud && hasCurrentKey && <button type="button" className="button-text-danger" onClick={removeKey}>Delete stored key</button>}</div>}
+          <div className="settings-actions"><button className="button-primary" disabled={saving || !payload}>{saving ? cloud ? "Testing connection…" : "Saving…" : cloud ? "Test & save connection" : "Save AI preference"}</button>{cloud && hasCurrentKey && <button type="button" className="button-text-danger" onClick={removeKey}>Delete stored key</button>}</div>
         </form>
       </div>
     </section>
